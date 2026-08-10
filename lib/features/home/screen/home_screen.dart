@@ -29,9 +29,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
-   final authService = AuthService();
-   
-  
+  final authService = AuthService();
+
   late Future<List<ProductModel>> _productsFuture;
 
   final List<String> _images = [
@@ -54,10 +53,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    
     return Scaffold(
       bottomNavigationBar: CustomBottomNavBar(currentIndex: 0),
-      appBar: CustomAppBar(),
+      appBar: CustomAppBar(
+        onNotifi: () {},
+        onLogOut: () {
+          AuthService().logout();
+          Navigator.pushReplacementNamed(context, AppRoutes.login);
+        },
+        onProfile: () {},
+      ),
       body: SingleChildScrollView(
         child: Container(
           width: double.infinity,
@@ -96,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 CustomIconBtnOutlined(
                                   img: item.img,
                                   onpressed: () {
-                                    Navigator.pushReplacementNamed(
+                                    Navigator.pushNamed(
                                       context,
                                       AppRoutes.productList,
                                     );
@@ -149,14 +154,22 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                             return GestureDetector(
                               onTap: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (_)=>ProductDetail(product: product,)));
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        ProductDetail(product: product),
+                                  ),
+                                );
                               },
                               child: ProductCard(
                                 image: product.thumbnail,
                                 title: product.name,
                                 price: product.price,
                                 icon: Icon(
-                                  isFav ? Icons.favorite : Icons.favorite_border,
+                                  isFav
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
                                   size: 16,
                                   color: isFav
                                       ? Colors.red
@@ -165,11 +178,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 onFavPressed: () {
                                   setState(() {
                                     if (isFav) {
-                                      FavoritesManager.favoritesList.removeWhere(
-                                        (item) => item.id == product.id,
-                                      );
+                                      FavoritesManager.favoritesList
+                                          .removeWhere(
+                                            (item) => item.id == product.id,
+                                          );
                                     } else {
-                                      FavoritesManager.favoritesList.add(product);
+                                      FavoritesManager.favoritesList.add(
+                                        product,
+                                      );
                                     }
                                   });
                                 },
