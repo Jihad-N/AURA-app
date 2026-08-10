@@ -1,24 +1,24 @@
 class ProductModel {
-  final int id;
+  final int? id;
   final String name;
   final String description;
   final double price;
-  final double discount;
-  final int stock;
+  final double? discount;
+  final int? stock;
   final String category;
   final String thumbnail;
-   bool isFavorite;
+  bool isFavorite;
 
   ProductModel({
-    required this.id,
+    this.id,
     required this.name,
     required this.description,
     required this.price,
-    required this.discount,
-    required this.stock,
+    this.discount,
+    this.stock,
     required this.category,
     required this.thumbnail,
-     this.isFavorite =false,
+    this.isFavorite = false,
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {

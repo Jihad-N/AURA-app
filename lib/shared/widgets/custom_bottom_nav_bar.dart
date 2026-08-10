@@ -56,14 +56,12 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
             Navigator.pushNamed(context, AppRoutes.cart);
             break;
           case 2:
-            Navigator.pushNamed(context, AppRoutes.favorite).then((
-              _,
-            ) {
+            Navigator.pushNamed(context, AppRoutes.favorite).then((_) {
               setState(() {});
             });
             break;
           case 3:
-            Navigator.pushReplacementNamed(context, AppRoutes.addProduct);
+            Navigator.pushNamed(context, AppRoutes.addProduct);
             break;
           case 4:
             Navigator.push(

@@ -11,7 +11,7 @@ class AppValidators {
       return 'Name must be at least 3 characters';
     }
 
-    if (!RegExp(r"^[a-zA-Z\s]+$").hasMatch(value.trim())) {
+    if (!RegExp(r"^[a-zA-Z\s\']+$").hasMatch(value.trim())) {
       return 'Name can only contain letters';
     }
 

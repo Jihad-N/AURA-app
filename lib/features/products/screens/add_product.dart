@@ -1,7 +1,11 @@
+import 'package:ecommerce_project/core/helper/show_error_snack_bar.dart';
+import 'package:ecommerce_project/core/helper/show_success_snack_bar.dart';
 import 'package:ecommerce_project/core/theme/app_colors.dart';
 import 'package:ecommerce_project/core/theme/app_text_styles.dart';
 import 'package:ecommerce_project/core/utils/validator.dart';
 import 'package:ecommerce_project/features/home/widgets/custom_dark_txt_btn.dart';
+import 'package:ecommerce_project/features/products/models/product_model.dart';
+import 'package:ecommerce_project/features/products/services/product_services.dart';
 import 'package:ecommerce_project/shared/widgets/custom_bottom_nav_bar.dart';
 import 'package:ecommerce_project/shared/widgets/custom_form_label.dart';
 import 'package:ecommerce_project/shared/widgets/custom_simple_app_bar.dart';
@@ -17,10 +21,14 @@ class AddProduct extends StatefulWidget {
 }
 
 class _AddProductState extends State<AddProduct> {
-  final TextEditingController _controller = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _categoryController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
+  TextEditingController _MaterialController = TextEditingController();
+  final TextEditingController _descController = TextEditingController();
   // ignore: unused_field
   String? _selectedCategory;
-  final List<String> _categoryOptions = ['Rings', 'Earings', 'Necklaces'];
+  final List<String> _categoryOptions = ['Rings', 'Earings', 'Necklaces','Watches'];
   final List<String> _selectedMaterials = [];
   final int currentIndex = 3;
 
@@ -58,14 +66,17 @@ class _AddProductState extends State<AddProduct> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        margin: EdgeInsets.all(5),
-                        padding: EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.outline,
-                          shape: BoxShape.circle,
+                      GestureDetector(
+                        onTap: (){},
+                        child: Container(
+                          margin: EdgeInsets.all(5),
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.outline,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(Icons.add_a_photo_outlined, size: 30),
                         ),
-                        child: Icon(Icons.add_a_photo_outlined, size: 30),
                       ),
                       Text(
                         'UPLOAD PRODUCT VISUAL',
@@ -89,13 +100,13 @@ class _AddProductState extends State<AddProduct> {
                         hintText: 'e.g. OMEGA Speedmaster \'57',
                         isObsecureText: false,
                         icon: Icon(null),
-                        controller: _controller,
+                        controller: _nameController,
                         validator: AppValidators.validateName,
                       ),
                       SizedBox(height: 10),
                       FormFieldLabel(text: 'CATEGORY'),
                       DropdownMenu<String>(
-                        controller: _controller,
+                        controller: _categoryController,
                         width: 400,
                         hintText: 'Select heritage class',
                         enableSearch: true,
@@ -123,7 +134,7 @@ class _AddProductState extends State<AddProduct> {
                         hintText: '\$  0.00',
                         isObsecureText: false,
                         icon: Icon(null),
-                        controller: _controller,
+                        controller: _priceController,
                         validator: AppValidators.validatePrice,
                       ),
                       FormFieldLabel(text: 'PRIMARY MATERIALS'),
@@ -145,6 +156,7 @@ class _AddProductState extends State<AddProduct> {
                                 builder: (context, menuSetState) {
                                   final isSelected = _selectedMaterials
                                       .contains(option);
+
                                   return CheckboxListTile(
                                     title: Text(option),
                                     value: isSelected,
@@ -158,6 +170,10 @@ class _AddProductState extends State<AddProduct> {
                                         }
                                       });
                                       menuSetState(() {});
+                                      _MaterialController =
+                                          TextEditingController(
+                                            text: _selectedMaterials.join(', '),
+                                          );
                                     },
                                   );
                                 },
@@ -167,9 +183,7 @@ class _AddProductState extends State<AddProduct> {
                         },
                         child: IgnorePointer(
                           child: CustomTextFormField(
-                            controller: TextEditingController(
-                              text: _selectedMaterials.join(', '),
-                            ),
+                            controller: _MaterialController,
                             hintText: 'Select Materials',
                             isObsecureText: false,
                             icon: Icon(Icons.arrow_drop_down),
@@ -178,7 +192,7 @@ class _AddProductState extends State<AddProduct> {
                       ),
                       FormFieldLabel(text: 'ARTISANAL DESCRIPTION'),
                       TextFormField(
-                        controller: TextEditingController(),
+                        controller: _descController,
                         maxLines: 5,
                         minLines: 3,
                         keyboardType: TextInputType.multiline,
@@ -197,7 +211,24 @@ class _AddProductState extends State<AddProduct> {
                       Center(
                         child: CustomDarkTxtBtn(
                           txt: 'SAVE MASTERPIECE',
-                          onPressed: () {},
+                          onPressed: () async {
+                            final newProduct = ProductModel(
+                              name: _nameController.text,
+                              description: _descController.text,
+                              price: double.parse(_priceController.text),
+                              category: _categoryController.text,
+                              thumbnail: 'thumbnail',
+                            );
+                            try {
+                              await ProductServices().createProduct(newProduct);
+                              showSuccessSnackBar(
+                                context,
+                                'Product added successfully',
+                              );
+                            } catch (e) {
+                              showErrorSnackBar(context, 'Something get Wrong');
+                            }
+                          },
                         ),
                       ),
                     ],

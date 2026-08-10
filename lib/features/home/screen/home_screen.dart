@@ -7,6 +7,7 @@ import 'package:ecommerce_project/features/home/widgets/home_carousel.dart';
 import 'package:ecommerce_project/features/products/models/product_model.dart';
 import 'package:ecommerce_project/features/products/screens/product_detail.dart';
 import 'package:ecommerce_project/features/products/widgets/product_card.dart';
+import 'package:ecommerce_project/features/profile/services/profile_services.dart';
 import 'package:ecommerce_project/shared/widgets/custom_app_bar.dart';
 import 'package:ecommerce_project/shared/widgets/custom_bottom_nav_bar.dart';
 import 'package:ecommerce_project/shared/widgets/custom_icon_btn_outlined.dart';
@@ -30,6 +31,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
   final authService = AuthService();
+  String userId = AuthService().currentUser!.uid;
 
   late Future<List<ProductModel>> _productsFuture;
 
@@ -61,7 +63,9 @@ class _HomeScreenState extends State<HomeScreen> {
           AuthService().logout();
           Navigator.pushReplacementNamed(context, AppRoutes.login);
         },
-        onProfile: () {},
+        onProfile: () async {
+          await ProfileServices().uploadAndSaveProfileImage(userId);
+        },
       ),
       body: SingleChildScrollView(
         child: Container(
