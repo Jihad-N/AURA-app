@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:ecommerce_project/core/helper/show_error_snack_bar.dart';
 import 'package:ecommerce_project/core/helper/show_success_snack_bar.dart';
 import 'package:ecommerce_project/core/theme/app_colors.dart';
@@ -10,7 +12,9 @@ import 'package:ecommerce_project/shared/widgets/custom_bottom_nav_bar.dart';
 import 'package:ecommerce_project/shared/widgets/custom_form_label.dart';
 import 'package:ecommerce_project/shared/widgets/custom_simple_app_bar.dart';
 import 'package:ecommerce_project/shared/widgets/custom_text_field.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AddProduct extends StatefulWidget {
   static final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
@@ -26,11 +30,111 @@ class _AddProductState extends State<AddProduct> {
   final TextEditingController _priceController = TextEditingController();
   TextEditingController _MaterialController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
+  final TextEditingController _stockController = TextEditingController();
+
   // ignore: unused_field
   String? _selectedCategory;
-  final List<String> _categoryOptions = ['Rings', 'Earings', 'Necklaces','Watches'];
+  final List<String> _categoryOptions = [
+    'Rings',
+    'Earings',
+    'Necklaces',
+    'Watches',
+  ];
   final List<String> _selectedMaterials = [];
   final int currentIndex = 3;
+
+  File?  _selectedImage;
+  bool _isLoading = false;
+
+  Future<void> _pickImage() async {
+    final XFile? image = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+    );
+    if (image != null) {
+      setState(() {
+        _selectedImage = File(image.path);
+      });
+    }
+  }
+  late final product = ProductModel(
+  name: _nameController.text.trim(),
+  description: _descController.text.trim(),
+  price: double.parse(_priceController.text),
+  stock: int.parse(_stockController.text),
+  category: _categoryController.text.trim(),
+  thumbnail: '',
+);
+  Future<void> _submitProduct() async {
+  final User? currentUser = FirebaseAuth.instance.currentUser;
+
+  if (currentUser == null) {
+    showErrorSnackBar(context, 'Please login first.');
+    return;
+  }
+
+  if (_selectedImage == null) {
+    showErrorSnackBar(context, 'Please select an image.');
+    return;
+  }
+
+  final double? price = double.tryParse(_priceController.text);
+  final int? stock = int.tryParse(_stockController.text);
+
+  if (price == null) {
+    showErrorSnackBar(context, 'Please enter a valid price.');
+    return;
+  }
+
+  if (stock == null) {
+    showErrorSnackBar(context, 'Please enter a valid stock amount.');
+    return;
+  }
+
+  try {
+    setState(() {
+      _isLoading = true;
+    });
+
+    final bool success =
+        await ProductServices().addProductToFirebase(product: product, imageFile: _selectedImage!, userId: currentUser.uid);
+
+    if (success) {
+      showSuccessSnackBar(
+        context,
+        'Product added successfully!',
+      );
+
+      _nameController.clear();
+      _categoryController.clear();
+      _priceController.clear();
+      _descController.clear();
+      _MaterialController.clear();
+      _stockController.clear();
+
+      setState(() {
+        _selectedImage = null;
+      });
+    } else {
+      showErrorSnackBar(
+        context,
+        'Could not add product. The image may be too large.',
+      );
+    }
+  } catch (e) {
+    print('Submit error: $e');
+
+    showErrorSnackBar(
+      context,
+      'Something went wrong: $e',
+    );
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -63,31 +167,38 @@ class _AddProductState extends State<AddProduct> {
                     color: AppColors.outlineVariant,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      GestureDetector(
-                        onTap: (){},
-                        child: Container(
-                          margin: EdgeInsets.all(5),
-                          padding: EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: AppColors.outline,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.add_a_photo_outlined, size: 30),
+                  child: _selectedImage != null
+                      ? Image.file(_selectedImage!, fit: BoxFit.cover)
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                _pickImage();
+                              },
+                              child: Container(
+                                margin: EdgeInsets.all(5),
+                                padding: EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.outline,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.add_a_photo_outlined,
+                                  size: 30,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'UPLOAD PRODUCT VISUAL',
+                              style: AppTextStyles.labelMedium,
+                            ),
+                            Text(
+                              'High-resolution recommended (JPG, PNG)',
+                              style: AppTextStyles.bodyMedium,
+                            ),
+                          ],
                         ),
-                      ),
-                      Text(
-                        'UPLOAD PRODUCT VISUAL',
-                        style: AppTextStyles.labelMedium,
-                      ),
-                      Text(
-                        'High-resolution recommended (JPG, PNG)',
-                        style: AppTextStyles.bodyMedium,
-                      ),
-                    ],
-                  ),
                 ),
                 Form(
                   key: AddProduct._formKey,
@@ -135,6 +246,17 @@ class _AddProductState extends State<AddProduct> {
                         isObsecureText: false,
                         icon: Icon(null),
                         controller: _priceController,
+                        validator: AppValidators.validatePrice,
+                      ),
+                      FormFieldLabel(text: 'STOCK'),
+                      CustomTextFormField(
+                        keyboardtype: TextInputType.numberWithOptions(
+                          decimal: false,
+                        ),
+                        hintText: '0',
+                        isObsecureText: false,
+                        icon: Icon(null),
+                        controller: _stockController,
                         validator: AppValidators.validatePrice,
                       ),
                       FormFieldLabel(text: 'PRIMARY MATERIALS'),
@@ -209,27 +331,12 @@ class _AddProductState extends State<AddProduct> {
                         ),
                       ),
                       Center(
-                        child: CustomDarkTxtBtn(
-                          txt: 'SAVE MASTERPIECE',
-                          onPressed: () async {
-                            final newProduct = ProductModel(
-                              name: _nameController.text,
-                              description: _descController.text,
-                              price: double.parse(_priceController.text),
-                              category: _categoryController.text,
-                              thumbnail: 'thumbnail',
-                            );
-                            try {
-                              await ProductServices().createProduct(newProduct);
-                              showSuccessSnackBar(
-                                context,
-                                'Product added successfully',
-                              );
-                            } catch (e) {
-                              showErrorSnackBar(context, 'Something get Wrong');
-                            }
-                          },
-                        ),
+                        child: _isLoading
+                            ? CircularProgressIndicator()
+                            : CustomDarkTxtBtn(
+                                txt: 'SAVE MASTERPIECE',
+                                onPressed: _submitProduct,
+                              ),
                       ),
                     ],
                   ),
@@ -241,5 +348,21 @@ class _AddProductState extends State<AddProduct> {
         ),
       ),
     );
+  }
+
+  Future<void> addProductToApi() async {
+    final newProduct = ProductModel(
+      name: _nameController.text,
+      description: _descController.text,
+      price: double.parse(_priceController.text),
+      category: _categoryController.text,
+      thumbnail: 'thumbnail',
+    );
+    try {
+      await ProductServices().createProduct(newProduct);
+      showSuccessSnackBar(context, 'Product added successfully');
+    } catch (e) {
+      showErrorSnackBar(context, 'Something get Wrong');
+    }
   }
 }

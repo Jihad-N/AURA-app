@@ -22,8 +22,8 @@ class CustomButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(txt, style: AppTextStyles.wLabelLarge),
-            Icon(Icons.arrow_forward, color: AppColors.background),
+            Text(txt, style: AppTextStyles.bLabelSmall),
+            Icon(Icons.arrow_forward, color: AppColors.inverseSurface),
           ],
         ),
       ),
