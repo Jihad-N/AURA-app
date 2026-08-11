@@ -82,6 +82,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: EdgeInsets.all(16),
                 child: Column(
                   children: [
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).pushNamed(AppRoutes.myProducts);
+                      },
+                      child: Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.darkPrimary),
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                        child: Text(
+                          'View My Products',
+                          style: AppTextStyles.bLabelSmall,
+                        ),
+                      ),
+                    ),
                     Row(
                       children: [
                         Text('Collections', style: AppTextStyles.bLabelMedium),
@@ -168,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               },
                               child: ProductCard(
                                 image: product.thumbnail,
-                                title: product.name,
+                                name: product.name,
                                 price: product.price,
                                 icon: Icon(
                                   isFav

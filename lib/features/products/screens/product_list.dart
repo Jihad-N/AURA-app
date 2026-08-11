@@ -53,9 +53,7 @@ class _ProductListState extends State<ProductList> {
                     ),
                     GestureDetector(
                       onTap: () {
-                        setState(() {
-                          
-                        });
+                        setState(() {});
                       },
                       child: Container(
                         padding: EdgeInsets.all(4),
@@ -110,7 +108,7 @@ class _ProductListState extends State<ProductList> {
                         },
                         child: ProductCard(
                           image: product.thumbnail,
-                          title: product.name,
+                          name: product.name,
                           price: product.price,
                           icon: Icon(
                             isFav ? Icons.favorite : Icons.favorite_border,

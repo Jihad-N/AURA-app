@@ -7,6 +7,7 @@ import 'package:ecommerce_project/core/theme/app_text_styles.dart';
 import 'package:ecommerce_project/core/utils/validator.dart';
 import 'package:ecommerce_project/features/home/widgets/custom_dark_txt_btn.dart';
 import 'package:ecommerce_project/features/products/models/product_model.dart';
+import 'package:ecommerce_project/features/products/services/firebase_services.dart';
 import 'package:ecommerce_project/features/products/services/product_services.dart';
 import 'package:ecommerce_project/shared/widgets/custom_bottom_nav_bar.dart';
 import 'package:ecommerce_project/shared/widgets/custom_form_label.dart';
@@ -43,7 +44,7 @@ class _AddProductState extends State<AddProduct> {
   final List<String> _selectedMaterials = [];
   final int currentIndex = 3;
 
-  File?  _selectedImage;
+  File? _selectedImage;
   bool _isLoading = false;
 
   Future<void> _pickImage() async {
@@ -56,85 +57,84 @@ class _AddProductState extends State<AddProduct> {
       });
     }
   }
+
   late final product = ProductModel(
-  name: _nameController.text.trim(),
-  description: _descController.text.trim(),
-  price: double.parse(_priceController.text),
-  stock: int.parse(_stockController.text),
-  category: _categoryController.text.trim(),
-  thumbnail: '',
-);
+    name: _nameController.text.trim(),
+    description: _descController.text.trim(),
+    price: double.parse(_priceController.text),
+    stock: int.parse(_stockController.text),
+    category: _categoryController.text.trim(),
+    thumbnail: '',
+    material: _MaterialController.text,
+  );
   Future<void> _submitProduct() async {
-  final User? currentUser = FirebaseAuth.instance.currentUser;
+    final User? currentUser = FirebaseAuth.instance.currentUser;
 
-  if (currentUser == null) {
-    showErrorSnackBar(context, 'Please login first.');
-    return;
-  }
+    if (currentUser == null) {
+      showErrorSnackBar(context, 'Please login first.');
+      return;
+    }
 
-  if (_selectedImage == null) {
-    showErrorSnackBar(context, 'Please select an image.');
-    return;
-  }
+    if (_selectedImage == null) {
+      showErrorSnackBar(context, 'Please select an image.');
+      return;
+    }
 
-  final double? price = double.tryParse(_priceController.text);
-  final int? stock = int.tryParse(_stockController.text);
+    final double? price = double.tryParse(_priceController.text);
+    final int? stock = int.tryParse(_stockController.text);
 
-  if (price == null) {
-    showErrorSnackBar(context, 'Please enter a valid price.');
-    return;
-  }
+    if (price == null) {
+      showErrorSnackBar(context, 'Please enter a valid price.');
+      return;
+    }
 
-  if (stock == null) {
-    showErrorSnackBar(context, 'Please enter a valid stock amount.');
-    return;
-  }
+    if (stock == null) {
+      showErrorSnackBar(context, 'Please enter a valid stock amount.');
+      return;
+    }
 
-  try {
-    setState(() {
-      _isLoading = true;
-    });
+    try {
+      setState(() {
+        _isLoading = true;
+      });
 
-    final bool success =
-        await ProductServices().addProductToFirebase(product: product, imageFile: _selectedImage!, userId: currentUser.uid);
-
-    if (success) {
-      showSuccessSnackBar(
-        context,
-        'Product added successfully!',
+      final bool success = await FirebaseServices().addProductToFirebase(
+        product: product,
+        imageFile: _selectedImage!,
+        userId: currentUser.uid,
       );
 
-      _nameController.clear();
-      _categoryController.clear();
-      _priceController.clear();
-      _descController.clear();
-      _MaterialController.clear();
-      _stockController.clear();
+      if (success) {
+        showSuccessSnackBar(context, 'Product added successfully!');
 
-      setState(() {
-        _selectedImage = null;
-      });
-    } else {
-      showErrorSnackBar(
-        context,
-        'Could not add product. The image may be too large.',
-      );
-    }
-  } catch (e) {
-    print('Submit error: $e');
+        _nameController.clear();
+        _categoryController.clear();
+        _priceController.clear();
+        _descController.clear();
+        _MaterialController.clear();
+        _stockController.clear();
 
-    showErrorSnackBar(
-      context,
-      'Something went wrong: $e',
-    );
-  } finally {
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-      });
+        setState(() {
+          _selectedImage = null;
+        });
+      } else {
+        showErrorSnackBar(
+          context,
+          'Could not add product. The image may be too large.',
+        );
+      }
+    } catch (e) {
+      print('Submit error: $e');
+
+      showErrorSnackBar(context, 'Something went wrong: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -357,6 +357,7 @@ class _AddProductState extends State<AddProduct> {
       price: double.parse(_priceController.text),
       category: _categoryController.text,
       thumbnail: 'thumbnail',
+      material: _MaterialController.text,
     );
     try {
       await ProductServices().createProduct(newProduct);

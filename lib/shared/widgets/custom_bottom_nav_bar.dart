@@ -1,6 +1,7 @@
 import 'package:ecommerce_project/core/helper/show_success_snack_bar.dart';
 import 'package:ecommerce_project/core/routes/app_routes.dart';
 import 'package:ecommerce_project/core/theme/app_colors.dart';
+import 'package:ecommerce_project/core/theme/app_text_styles.dart';
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -82,6 +83,7 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
                       );
                     }),
                   ],
+                  
                 ),
               ),
             );

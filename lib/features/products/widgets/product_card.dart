@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 
 class ProductCard extends StatefulWidget {
   final String image;
-  final String title;
+  final String name;
   final double price;
   final Icon icon;
   final Function()? onFavPressed;
   const ProductCard({
     super.key,
     required this.image,
-    required this.title,
+    required this.name,
     required this.price,
     this.onFavPressed,
     required this.icon,
@@ -85,7 +85,7 @@ class _ProductCardState extends State<ProductCard> {
             child: Column(
               children: [
                 Text(
-                  widget.title,
+                  widget.name,
                   style: AppTextStyles.bLabelSmall,
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,

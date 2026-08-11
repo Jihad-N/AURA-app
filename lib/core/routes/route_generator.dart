@@ -4,6 +4,7 @@ import 'package:ecommerce_project/features/cart/screens/cart_screen.dart';
 import 'package:ecommerce_project/features/favorite/screens/favorite_screen.dart';
 import 'package:ecommerce_project/features/home/screen/home_screen.dart';
 import 'package:ecommerce_project/features/products/screens/add_product.dart';
+import 'package:ecommerce_project/features/products/screens/my_products.dart';
 import 'package:ecommerce_project/features/products/screens/product_list.dart';
 import 'package:ecommerce_project/features/splash/screen/splash_screen.dart';
 import 'package:flutter/material.dart';
@@ -63,6 +64,11 @@ class AppRouter {
       //   return MaterialPageRoute(
       //     builder: (_) =>  ProductDetail(),
       //   );
+
+      case AppRoutes.myProducts:
+        return MaterialPageRoute(
+          builder: (_) =>  MyProducts(),
+        );
 
       default:
         return MaterialPageRoute(

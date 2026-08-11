@@ -6,7 +6,6 @@ import 'package:ecommerce_project/shared/widgets/custom_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 
 class FavoriteScreen extends StatefulWidget {
-  
   const FavoriteScreen({super.key});
 
   @override
@@ -14,7 +13,7 @@ class FavoriteScreen extends StatefulWidget {
 }
 
 class _FavoriteScreenState extends State<FavoriteScreen> {
- final int currentIndex = 2;
+  final int currentIndex = 2;
   @override
   Widget build(BuildContext context) {
     final favList = FavoritesManager.favoritesList;
@@ -42,7 +41,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                   );
                   return ProductCard(
                     image: product.thumbnail,
-                    title: product.name,
+                    name: product.name,
                     price: product.price,
                     icon: Icon(
                       isFav ? Icons.favorite : Icons.favorite_border,
