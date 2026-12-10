@@ -14,11 +14,13 @@ AURA is a modern e-commerce mobile application built with Flutter for browsing a
 • Backend & Auth: Firebase Authentication
 • Networking: REST API Integration
 
-📱 App Screenshots
+## 📱 App Screenshots
+
 <p align="center">
-  <img src="assets/images/homepage.png" alt="Home Screen" width="200"/>
-  <img src="assets/images/loginpage.png" alt="Login Screen" width="200"/>
-  <img src="assets/images/viewprod.png" alt="view products Screen" width="200"/>
-  <img src="assets/images/favitems.png" alt="Favourites Screen" width="200"/>
-  <img src="assets/images/addproduct.png" alt="Add products Screen" width="200"/>
+  <img src="https://githubusercontent.com" alt="Home Screen" width="200"/>
+  <img src="https://githubusercontent.com" alt="Login Screen" width="200"/>
+  <img src="https://githubusercontent.com" alt="View Products Screen" width="200"/>
+  <img src="https://githubusercontent.com" alt="Favourites Screen" width="200"/>
+  <img src="https://githubusercontent.com" alt="Add Products Screen" width="200"/>
 </p>
+
