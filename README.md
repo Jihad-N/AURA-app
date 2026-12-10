@@ -1,21 +1,22 @@
-
 💎 AURA - Jewelry Store App
 
-AURA is a modern e-commerce mobile application built with Flutter for browsing and exploring fine jewelry collections. This project was developed as part of my training at the Information Technology Institute (ITI).
+AURA is a modern e-commerce mobile application built with Flutter for browsing and exploring fine jewelry collections. This project was developed as part of my 102-hour training at the Information Technology Institute (ITI).
 
 ✨ Key Features
 
-• User Authentication: Secure sign-up and login flow powered by Firebase Authentication, also login with Google.
-• Dynamic Product Catalog: Fetches real-time jewelry collections, details, and pricing using RESTful APIs.
-• Clean & Responsive UI: Smooth navigation and an elegant user interface tailored for a luxury shopping experience.
+• User Authentication: Secure sign-up and login flow powered by Firebase Authentication, including Google Sign-In integration.
+• Dynamic Product Catalog: Fetches real-time jewelry collections, product details, and pricing using RESTful APIs.
+• User Profile & Favorites: Allows users to manage their favorite items, add products, and customize their profile using dedicated Flutter packages.
+• Scalable Architecture & Navigation: Built with Clean Architecture principles and structured Routing for maintainable and organized code.
 
 🛠️ Tech Stack
 
 • Framework: Flutter & Dart
-• Backend & Auth: Firebase Authentication
+• Architecture & Navigation: Clean Architecture, App Routing
+• Backend & Auth: Firebase Authentication & Google Sign-In
 • Networking: REST API Integration
 
-## 📱 App Screenshots
+📱 App Screenshots
 
 <p align="center">
   <img width="200" alt="aurasplash" src="https://github.com/user-attachments/assets/9f1fbfca-1d52-49d3-b559-3a3ed5b81df1" />
